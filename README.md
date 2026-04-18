@@ -6,17 +6,23 @@
 
 ```
 project-create/
+├── skills/
+│   ├── project-create/               # 创建项目的 skill 源
+│   │   └── SKILL.md
+│   └── project-learn/                # 学习开源项目经验的 skill (待开发)
+│       └── README.md
+│
+├── knowledge/                        # project-learn 沉淀的工程实践笔记
+│   └── <project-name>/...
+│
 └── templates/                        # 项目类型库
     ├── web-demo/
     │   ├── manifest.json             # 模块清单 + 角色 + 模型映射
     │   └── modules/                  # 该类型的所有模块（积木）
     │       ├── backend/
     │       ├── frontend/
-    │       ├── eval/
     │       ├── meta/                 # 项目治理（CLAUDE.md/docs/feature_list）
-    │       ├── tooling/              # 自动化脚本（init.sh/tmux/alias）
-    │       ├── ecc/                  # ECC 集成
-    │       └── mode/                 # 编程模式（TCC 等）
+    │       └── tooling/              # 自动化脚本（init.sh/tmux/alias）
     │
     └── plugins/
         ├── manifest.json
