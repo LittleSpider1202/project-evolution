@@ -6,18 +6,37 @@
 
 ```
 project-create/
-├── modules/            # 所有模块（积木）
-│   ├── backend/
-│   ├── frontend/
-│   ├── eval/
-│   ├── meta/           # 项目治理（CLAUDE.md/docs/feature_list）
-│   ├── tooling/        # 自动化脚本（init.sh/tmux/alias）
-│   ├── ecc/            # ECC 集成
-│   └── mode/           # 编程模式（TCC 等）
-│
-└── project-types/      # 项目类型 = 模块组合配方
-    ├── web-demo/manifest.json
-    └── plugins/manifest.json
+└── templates/                        # 项目类型库
+    ├── web-demo/
+    │   ├── manifest.json             # 模块清单 + 角色 + 模型映射
+    │   └── modules/                  # 该类型的所有模块（积木）
+    │       ├── backend/
+    │       ├── frontend/
+    │       ├── eval/
+    │       ├── meta/                 # 项目治理（CLAUDE.md/docs/feature_list）
+    │       ├── tooling/              # 自动化脚本（init.sh/tmux/alias）
+    │       ├── ecc/                  # ECC 集成
+    │       └── mode/                 # 编程模式（TCC 等）
+    │
+    └── plugins/
+        ├── manifest.json
+        └── modules/
+            └── ...
+```
+
+每个项目类型自包含所有模块，相互独立可演进。
+
+后续项目类型增多、出现较多可复用模块时，再抽出 `common/` 模块库，让 templates 通过引用使用：
+
+```
+project-create/
+├── common/                           # 共享模块（按需抽取）
+│   ├── meta/feature-list/
+│   ├── tooling/tmux-3tab/
+│   └── mode/tcc/
+└── templates/
+    ├── web-demo/                     # manifest 可引用 common: 前缀的模块
+    └── plugins/
 ```
 
 ## 模块标准结构
@@ -33,7 +52,7 @@ modules/<bucket>/<name>/
 
 ## 项目类型 = manifest.json
 
-`project-types/<type>/manifest.json` 列出包含哪些模块、角色清单、模型映射。
+`templates/<type>/manifest.json` 列出包含哪些模块、角色清单、模型映射。
 
 新建项目时 skill 按 manifest 拉模块 → 拷 files → 执行 init.md → 写元数据 `.claude/modules.json`。
 

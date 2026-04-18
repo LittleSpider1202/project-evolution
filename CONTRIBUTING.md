@@ -3,7 +3,7 @@
 ## 新增一个模块
 
 ```
-modules/<bucket>/<name>/
+templates/<type>/modules/<bucket>/<name>/
 ├── CLAUDE.md       # 必需 — 模块规范（边界/接口/约定）
 ├── init.md         # 必需 — 初始化指令（markdown 格式，含 bash code block）
 └── files/          # 可选 — 模块代码文件
@@ -66,10 +66,22 @@ curl localhost:8000/health
 ## 新增一个项目类型
 
 ```
-project-types/<type>/manifest.json
+templates/<type>/
+├── manifest.json
+└── modules/...
 ```
 
-格式见现有 `web-demo/manifest.json` 参考。
+格式见现有 `templates/web-demo/manifest.json` 参考。
+
+## 抽取 common 模块（后续）
+
+当某个模块在多个 templates 下重复出现，抽到顶层：
+
+```
+common/<bucket>/<name>/    ← 提取到这里
+templates/web-demo/manifest.json    # src 改为 "common:<bucket>/<name>"
+templates/plugins/manifest.json     # 同上
+```
 
 ## 沉淀流程
 
