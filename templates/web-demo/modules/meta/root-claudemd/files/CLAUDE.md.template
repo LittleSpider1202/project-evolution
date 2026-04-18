@@ -108,8 +108,8 @@
 │
 └── .claude/
     ├── modules.json           # 已安装的模块清单（sync 用）
-    ├── project-create.json    # 项目元数据（角色/模型/tmux 配置）
-    └── settings.json          # ECC 配置
+    ├── project-create.json    # 项目元数据（角色/模型/端口/tmux 配置）
+    └── (agents/skills/rules/) # 仅 ECC_LOCATION=local 时生成
 ```
 
 ---
@@ -129,11 +129,14 @@
 
 ## ECC 工具链
 
-本项目继承全局 ECC 配置（`~/.claude/`），并在 `.claude/settings.json` 中启用：
+ECC（Everything Claude Code）资源是全局基础设施，住在 `~/.claude/{agents,skills,rules}/`，所有项目自动可见。
 
+本项目用到的资源（创建时由 SKILL 检测过）：
 - **Agents**：planner, tdd-guide, code-reviewer, build-error-resolver, security-reviewer
 - **Skills**：tdd-workflow, verification-loop
 - **Rules**：common, python, web, zh
+
+如果创建时选了 `ECC_LOCATION=local`，会拷贝一份到 `.claude/{agents,skills,rules}/` 锁版本。
 
 委托规则：
 - 实现功能 → 开发者主导，可委托 `tdd-guide`
