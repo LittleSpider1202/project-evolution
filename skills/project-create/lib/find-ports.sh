@@ -26,6 +26,11 @@ find_free_port() {
     return 1
 }
 
+# 如果 manifest 没有 .ports 段或 .ports 为空对象 → 直接静默退出
+if ! jq -e 'has("ports") and (.ports | length > 0)' "$MANIFEST" >/dev/null 2>&1; then
+    exit 0
+fi
+
 # 遍历 manifest.ports 对象的所有 key
 for key in $(jq -r '.ports | keys[]' "$MANIFEST"); do
     preferred=$(jq -r ".ports[\"$key\"].preferred" "$MANIFEST")

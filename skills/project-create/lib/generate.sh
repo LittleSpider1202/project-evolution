@@ -21,12 +21,15 @@ set -u
 LIB_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # ---- 必填校验 ----
-for var in TEMPLATES_ROOT TYPE PROJECT_DIR PROJECT_NAME SHORTCUT BACKEND_PORT FRONTEND_PORT ECC_LOCATION; do
+for var in TEMPLATES_ROOT TYPE PROJECT_DIR PROJECT_NAME SHORTCUT ECC_LOCATION; do
     if [ -z "${!var:-}" ]; then
         echo "✗ 缺少环境变量: $var" >&2
         exit 2
     fi
 done
+# 可选端口（如果 manifest 有 ports 段才需要）
+BACKEND_PORT="${BACKEND_PORT:-}"
+FRONTEND_PORT="${FRONTEND_PORT:-}"
 DRY_RUN="${DRY_RUN:-0}"
 MANIFEST="${TEMPLATES_ROOT}/${TYPE}/manifest.json"
 

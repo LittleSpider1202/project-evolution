@@ -45,13 +45,15 @@ fi
 读 `${TEMPLATES_ROOT}/` 下所有目录作为可选项。当前可选：
 
 - `web-demo` — 前后端 Web Demo（Next.js + FastAPI + SQLite）
+- `empty` — 空项目骨架（仅项目管理 + tmux + 角色框架，不预设技术栈）
 
 用 AskUserQuestion 问：
 
 ```
 Q: 选择项目类型
-  - web-demo
-  - 取消（暂时只有 web-demo，多类型后此项消失）
+  - web-demo — 前后端 Web Demo（Next.js + FastAPI + SQLite）
+  - empty — 空项目骨架（仅项目管理 + tmux + 角色框架，不预设技术栈）
+  - 取消
 ```
 
 → `TYPE=<选择>`，读 `${TEMPLATES_ROOT}/${TYPE}/manifest.json` 存为 `MANIFEST` 路径。
