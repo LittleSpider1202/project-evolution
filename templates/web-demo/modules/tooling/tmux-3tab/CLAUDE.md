@@ -7,13 +7,15 @@
 ## 布局
 
 ```
-Tab 1 [架构师]                 Tab 2 [开发者]                 Tab 3 [测试员]
-┌──────────┬──────────┐        ┌──────────┬──────────┐        ┌──────────┬──────────┐
-│  claude  │  free    │        │  claude  │ uvicorn  │        │  codex   │ pnpm dev │
-│  opus 4.7│ pane     │        │ sonnet 4.6│ backend │        │ gpt-5.4  │ frontend │
-└──────────┴──────────┘        └──────────┴──────────┘        └──────────┴──────────┘
-                                          (后端 dev server)              (前端 dev server)
+Tab 1 [架构师]            Tab 2 [开发者]            Tab 3 [测试员]
+┌──────┬──────┐          ┌──────┬──────┐          ┌──────┬──────┐
+│      │      │          │      │      │          │      │frontend│
+│claude│ free │          │claude│ free │          │codex ├──────┤
+│ opus │      │          │sonnet│      │          │      │backend│
+└──────┴──────┘          └──────┴──────┘          └──────┴──────┘
 ```
+
+服务（前端 dev server / 后端 uvicorn）当作日志看，统一在测试员 tab 右列上下分屏。
 
 ## 内部约定
 - session 名 = 项目短指令（如 `farmer`）
