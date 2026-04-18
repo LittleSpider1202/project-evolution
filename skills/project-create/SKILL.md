@@ -54,22 +54,33 @@ Q: 选择项目类型
 读 `${TEMPLATES_ROOT}/${TYPE}/manifest.json`，存为 `MANIFEST`。
 从 MANIFEST 提取：modules / roles / ports / ecc
 
-### Step 2 — 名称 + 路径
+### Step 2 — 检测当前目录（自动，无交互）
 
-用 AskUserQuestion 一次问两题：
+**不问用户**，直接用当前 cwd：
 
-```
-Q1: 项目名称？
-  - <在 Other 输入>，如 my-app
-
-Q2: 项目根目录？
-  - ~/workspace/code/{name}（推荐，按 Q1 自动拼）
-  - <Other> 自定义
+```bash
+PROJECT_DIR=$(pwd)
+PROJECT_NAME=$(basename "$PROJECT_DIR")
 ```
 
-→ `PROJECT_NAME` / `PROJECT_DIR`
+#### 安全校验
 
-校验：`PROJECT_DIR` 不能已存在（避免覆盖）。
+按下面优先级检查，命中任意一条就用 AskUserQuestion 确认：
+
+| 风险 | 表现 | 处理 |
+|------|------|------|
+| 危险路径 | `$PROJECT_DIR` 是 `/`、`$HOME`、`$HOME/workspace`、`/tmp` 等 | **拒绝**，提示用户先 `mkdir -p ~/workspace/code/<name> && cd` |
+| 非空目录 | `ls -A` 有除 `.git/` 之外的文件 | 询问：`[a] 在此目录继续（不覆盖现有文件，模块 init.md 失败时会报错） [b] 退出（推荐 mkdir 新目录后再来）` |
+| 已是 project-evolution 项目 | 存在 `.claude/project-create.json` | 走【优化模式】（不应该到这里，模式分流时已处理） |
+
+#### 在汇总确认时展示
+
+```
+项目名（自动）：   {PROJECT_NAME}     ← 从目录名取
+项目路径（自动）： {PROJECT_DIR}
+```
+
+允许用户在汇总时选"重来一遍"重新走 5 步（但需要他先退出 skill，cd 到正确目录后再敲 `/project-create`）。
 
 ### Step 3 — 架构概览
 
@@ -102,11 +113,27 @@ Q: 自动配置 ECC 工具链？
 
 ### Step 5 — tmux 短指令名
 
-默认推荐：`PROJECT_NAME` 的首字母缩写（如 `web-demo-sample` → `wds`）。
+从 PROJECT_NAME（即当前目录名）按以下规则自动推荐：
+
+```bash
+# 1. 按 - 或 _ 分割，取每段首字母拼接（如 web-demo-sample → wds，my_app → ma）
+# 2. 如果只有一段且 ≤4 字符，直接用全名（如 farmer → farmer）
+# 3. 如果只有一段但太长，截前 4 字符
+suggest_shortcut() {
+    local name=$1
+    if echo "$name" | grep -qE '[-_]'; then
+        echo "$name" | tr '-_' '\n' | awk '{printf "%s", substr($0,1,1)}'
+    elif [ ${#name} -le 4 ]; then
+        echo "$name"
+    else
+        echo "${name:0:4}"
+    fi
+}
+```
 
 ```
 Q: 短指令名（之后敲 <SHORTCUT> 一键打开 tmux）？
-  - <自动生成的缩写>（推荐）
+  - <自动推荐>（推荐）
   - <Other> 自定义
 ```
 
@@ -117,20 +144,20 @@ Q: 短指令名（之后敲 <SHORTCUT> 一键打开 tmux）？
 展示所有参数，最后一次 AskUserQuestion：
 
 ```
-项目类型：     {TYPE}
-名称：         {PROJECT_NAME}
-路径：         {PROJECT_DIR}
-描述：         {DESCRIPTION}
-ECC 安装：     {INSTALL_ECC}
-短指令：       {SHORTCUT}
+项目类型：           {TYPE}
+名称（取自目录）：   {PROJECT_NAME}
+路径（当前 cwd）：   {PROJECT_DIR}
+描述：               {DESCRIPTION}
+ECC 安装：           {INSTALL_ECC}
+短指令：             {SHORTCUT}
 
 技术栈（自动）：从 manifest 读出来的 modules 名字列表
 角色（自动）：  manifest.roles 列表（含模型）
 端口（自动检测）：稍后分配
 
-Q: 确认生成？
+Q: 确认在当前目录生成项目？
   - 确认
-  - 重来一遍 → 回到 Step 1
+  - 取消（如需换目录：cd 到目标目录后重敲 /project-create）
 ```
 
 ---
