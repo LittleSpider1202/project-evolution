@@ -1,0 +1,53 @@
+{
+  "name": "empty",
+  "version": "0.1.0",
+  "description": "空项目骨架 — 仅项目管理 + tmux + 角色框架，不预设任何技术栈",
+
+  "roles": [
+    {
+      "name": "架构师",
+      "model": "claude-opus-4-7",
+      "cmd": "claude --model claude-opus-4-7",
+      "tab": 1,
+      "responsibilities": "需求分析、规划、CLAUDE.md 与 feature_list 维护"
+    },
+    {
+      "name": "开发者",
+      "model": "claude-sonnet-4-6",
+      "cmd": "claude --model claude-sonnet-4-6",
+      "tab": 2,
+      "responsibilities": "实现功能代码"
+    },
+    {
+      "name": "测试员",
+      "model": "codex (gpt-5.4)",
+      "cmd": "codex",
+      "tab": 3,
+      "responsibilities": "写/跑测试、复现/修复 bug"
+    }
+  ],
+
+  "modules": [
+    { "name": "meta/gitignore",      "to": "."       },
+    { "name": "meta/root-claudemd",  "to": "."       },
+    { "name": "meta/docs",           "to": "docs"    },
+    { "name": "meta/feature-list",   "to": "."       },
+    { "name": "tooling/init-runner", "to": "."       },
+    { "name": "tooling/tmux-3tab",   "to": "scripts" },
+    { "name": "tooling/alias",       "to": "scripts" }
+  ],
+
+  "ecc": {
+    "agents": ["planner", "code-reviewer", "security-reviewer"],
+    "skills": ["verification-loop"],
+    "rules":  ["common", "zh"]
+  },
+
+  "verification": [
+    "test -f CLAUDE.md",
+    "test -f feature_list.json",
+    "test -x scripts/tmux-dev.sh"
+  ],
+
+  "TODO": "tooling/init-runner 的 init.sh 模板包含 '装后端依赖' 等步骤，对 empty 项目会失败。已知问题，本次不修。后续要么：(a) init-runner 模板加 if-guards 跳过不存在的 backend/frontend 目录；(b) empty 类型用一个独立的 tooling/init-runner-empty 模块。"
+}
