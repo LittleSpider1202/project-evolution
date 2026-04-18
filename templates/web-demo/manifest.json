@@ -1,0 +1,55 @@
+{
+  "name": "web-demo",
+  "version": "0.1.0",
+  "description": "前后端 Web Demo 最小可运行脚手架（Next.js + FastAPI + SQLite）",
+
+  "roles": [
+    {
+      "name": "架构师",
+      "model": "claude-opus-4-7",
+      "cmd": "claude --model claude-opus-4-7",
+      "tab": 1,
+      "responsibilities": "需求分析、规划、审查、CLAUDE.md 与 feature_list 维护，不写业务代码"
+    },
+    {
+      "name": "开发者",
+      "model": "claude-sonnet-4-6",
+      "cmd": "claude --model claude-sonnet-4-6",
+      "tab": 2,
+      "responsibilities": "按 feature_list 实现功能代码"
+    },
+    {
+      "name": "测试员",
+      "model": "codex (gpt-5.4)",
+      "cmd": "codex",
+      "tab": 3,
+      "responsibilities": "写/跑测试、复现 bug、修复 bug"
+    }
+  ],
+
+  "modules": [
+    { "name": "meta/gitignore",      "to": "."               },
+    { "name": "meta/root-claudemd",  "to": "."               },
+    { "name": "meta/docs",           "to": "docs"            },
+    { "name": "meta/feature-list",   "to": "."               },
+    { "name": "backend/fastapi",     "to": "src/backend"     },
+    { "name": "backend/api",         "to": "src/backend/api" },
+    { "name": "backend/sqlite",      "to": "src/backend/dao" },
+    { "name": "frontend/nextjs",     "to": "src/frontend"    },
+    { "name": "tooling/init-runner", "to": "."               },
+    { "name": "tooling/tmux-3tab",   "to": "scripts"         },
+    { "name": "tooling/alias",       "to": "scripts"         }
+  ],
+
+  "ecc": {
+    "agents": ["planner", "tdd-guide", "code-reviewer", "build-error-resolver", "security-reviewer"],
+    "skills": ["tdd-workflow", "verification-loop"],
+    "rules":  ["common", "python", "web", "zh"]
+  },
+
+  "verification": [
+    "curl -s http://localhost:8000/health  → {\"status\": \"ok\"}",
+    "open http://localhost:3000           → 'Welcome to {project_name}'",
+    "ls store/data/app.db                  → 文件存在（空库）"
+  ]
+}

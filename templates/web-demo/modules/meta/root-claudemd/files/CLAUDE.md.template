@@ -1,0 +1,142 @@
+# CLAUDE.md — {{PROJECT_NAME}}
+
+本文件是 Claude Code 的项目运行时指令。Session 启动时第一个读取的文件。
+
+---
+
+## 项目简介
+
+> TODO: 一两句话描述项目目标和场景
+
+技术栈：Next.js（前端）+ FastAPI（后端）+ SQLite
+
+---
+
+## Session 启动（强制）
+
+1. 读本文件（CLAUDE.md）
+2. 用 AskUserQuestion 询问用户："我是哪个角色？" 选项见下方角色表
+3. 确认角色后，按下方"启动加载"清单加载上下文
+4. 读 `claude-progress.txt`，检查是否有前任 session 的遗留工作
+5. 如有遗留且属于自己角色范围，主动提出补位执行
+6. 不要加载角色清单之外的文件
+
+## Session 结束前（强制）
+
+1. 所有代码已 commit
+2. 更新 `claude-progress.txt`（格式见 `docs/project.md`）
+3. 应用处于可运行状态（`bash scripts/tmux-dev.sh` → 前后端可访问）
+4. 更新 `feature_list.json` 中对应 feature 的 `passes` 状态
+
+---
+
+## 角色定义
+
+| 角色 | 默认模型 | 职责 | 可修改文件 | 不可修改 |
+|------|---------|------|-----------|---------|
+| 架构师 | claude-opus-4-7 | 需求分析、规划、审查、CLAUDE.md 与 feature_list 维护 | `CLAUDE.md`, `feature_list.json`, `docs/`, `*/CLAUDE.md` | `src/` 业务代码 |
+| 开发者 | claude-sonnet-4-6 | 按 feature_list 实现功能代码 | `src/`, `pyproject.toml`, `package.json` | `CLAUDE.md`, `docs/` |
+| 测试员 | codex (gpt-5.4) | 写/跑测试、复现 bug、修复 bug | `src/**/tests/`, `src/` 修复点 | `CLAUDE.md`, `docs/` |
+
+### 架构师
+
+**启动加载：**
+`CLAUDE.md` → `feature_list.json` → `claude-progress.txt` → `docs/project.md` → `docs/arch-decisions.md` → `git log --oneline -10`
+
+**职责：**
+- 把需求拆成 feature 写入 `feature_list.json`（每个 feature 标注 module 归属）
+- 审查开发者完成的 commit
+- 维护项目文档（CLAUDE.md / 各模块 CLAUDE.md / docs/）
+- 不直接写业务代码
+
+### 开发者
+
+**启动加载：**
+进入工作目录时自动加载该目录的 `CLAUDE.md`（如 `src/backend/api/CLAUDE.md`）→ `feature_list.json`（筛 module=自己） → `pyproject.toml` 或 `package.json`
+
+**职责：**
+- 一次只做一个 feature
+- 按模块 CLAUDE.md 的规范实现
+- 完成后委托测试员写测试 + 跑测试
+- 通过后 commit 并更新 `feature_list.json`
+
+### 测试员
+
+**启动加载：**
+`tests/` 目录结构 → `feature_list.json`（筛 module=自己写过的） → `pytest.ini` / `playwright.config.ts`
+
+**职责：**
+- 为开发者完成的代码写测试用例
+- 执行测试，报告失败
+- 复现并修复 bug（修复时只改最小必要的代码）
+- 委托 `build-error-resolver` agent 处理构建/编译错误
+
+---
+
+## 项目目录
+
+```
+{{PROJECT_NAME}}/
+├── CLAUDE.md                  # 本文件
+├── feature_list.json          # 功能进度追踪
+├── claude-progress.txt        # session 交接日志
+├── README.md
+├── init.sh                    # 初始化脚本
+│
+├── src/
+│   ├── backend/               # FastAPI 后端
+│   │   ├── CLAUDE.md          # 后端模块规范（待你按需补充）
+│   │   ├── main.py
+│   │   ├── api/
+│   │   │   └── CLAUDE.md      # API 模块规范
+│   │   └── dao/
+│   │       └── CLAUDE.md      # DAO 模块规范
+│   └── frontend/              # Next.js 前端
+│       └── CLAUDE.md          # 前端模块规范
+│
+├── docs/
+│   ├── project.md             # 项目执行规范（session 生命周期/质量约束）
+│   └── arch-decisions.md      # ADR 架构决策记录
+│
+├── store/                     # 运行时数据（git-ignored）
+│   ├── data/app.db            # SQLite 数据库
+│   └── logs/
+│
+├── scripts/
+│   ├── tmux-dev.sh            # 一键开发环境（3 tab × 2 pane）
+│   └── install-alias.sh       # 注册短指令
+│
+└── .claude/
+    ├── modules.json           # 已安装的模块清单（sync 用）
+    ├── project-create.json    # 项目元数据（角色/模型/tmux 配置）
+    └── settings.json          # ECC 配置
+```
+
+---
+
+## 项目执行规范
+
+详见 [`docs/project.md`](docs/project.md)，包含：
+- Session 生命周期（启动/执行/结束清单）
+- Feature 管理与跨角色协作
+- Session 交接补位机制
+- claude-progress.txt 格式规范
+- 质量约束
+
+`feature_list.json` 是唯一的功能进度追踪。
+
+---
+
+## ECC 工具链
+
+本项目继承全局 ECC 配置（`~/.claude/`），并在 `.claude/settings.json` 中启用：
+
+- **Agents**：planner, tdd-guide, code-reviewer, build-error-resolver, security-reviewer
+- **Skills**：tdd-workflow, verification-loop
+- **Rules**：common, python, web, zh
+
+委托规则：
+- 实现功能 → 开发者主导，可委托 `tdd-guide`
+- 写/跑测试 → 测试员主导，可委托 `tdd-guide`
+- 修构建错误 → 委托 `build-error-resolver`
+- 提交前审查 → 委托 `code-reviewer` + `security-reviewer`
