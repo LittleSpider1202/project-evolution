@@ -241,8 +241,13 @@ cd "$MODULE_DIR"
 # 设置环境变量供 init.md 内的命令使用
 export PROJECT_NAME PROJECT_DIR SHORTCUT BACKEND_PORT FRONTEND_PORT
 
-# 用 awk/sed 抽取 bash 块并执行
-awk '/^## 安装命令/{flag=1;next}/^## /{flag=0}flag && /^```bash/,/^```/{if(!/^```/)print}' "$INIT_FILE" | bash
+# 抽取 ## 安装命令 段内所有 ```bash 代码块
+awk 'BEGIN{flag=0; in_bash=0}
+/^## 安装命令/ {flag=1; next}
+/^## / && flag && !in_bash {flag=0}
+/^```bash/ && flag {in_bash=1; next}
+/^```/ && in_bash {in_bash=0; next}
+in_bash {print}' "$INIT_FILE" | bash
 ```
 
 注意：每个模块的 init.md 假设当前 shell 工作目录在 `$MODULE_DIR`，且 `files/...` 是相对路径。
