@@ -1,0 +1,42 @@
+# project-create
+
+模块化项目脚手架库。配合 `~/.claude/skills/project-create/` skill 使用，让"开新项目"从手工搭脚手架变成"选积木 + 一键启动"。
+
+## 仓库结构
+
+```
+project-create/
+├── modules/            # 所有模块（积木）
+│   ├── backend/
+│   ├── frontend/
+│   ├── eval/
+│   ├── meta/           # 项目治理（CLAUDE.md/docs/feature_list）
+│   ├── tooling/        # 自动化脚本（init.sh/tmux/alias）
+│   ├── ecc/            # ECC 集成
+│   └── mode/           # 编程模式（TCC 等）
+│
+└── project-types/      # 项目类型 = 模块组合配方
+    ├── web-demo/manifest.json
+    └── plugins/manifest.json
+```
+
+## 模块标准结构
+
+每个模块就是一个目录，含两个核心文件 + 可选代码文件：
+
+```
+modules/<bucket>/<name>/
+├── CLAUDE.md           # 长期规范（这个模块怎么写代码）
+├── init.md             # 一次性初始化指令（依赖/配置/建库）
+└── files/              # 模块代码模板（可选）
+```
+
+## 项目类型 = manifest.json
+
+`project-types/<type>/manifest.json` 列出包含哪些模块、角色清单、模型映射。
+
+新建项目时 skill 按 manifest 拉模块 → 拷 files → 执行 init.md → 写元数据 `.claude/modules.json`。
+
+## 沉淀路径
+
+在某个项目里改进了一个模块 → `/project-create extract` → 自动回流到这个仓库 → 下个项目自动获益。
