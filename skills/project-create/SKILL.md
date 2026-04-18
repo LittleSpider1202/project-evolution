@@ -97,19 +97,48 @@ Q: 架构概览
 
 ### Step 4 — ECC 工具链
 
-显示 manifest.ecc 段（agents/skills/rules 列表），问：
+#### 自动检查（不询问）
+
+按 manifest.ecc 列表，对每项检查全局是否已装：
+
+```bash
+check_ecc_global() {
+    local missing_agents=()
+    local missing_skills=()
+    local missing_rules=()
+    for a in $(jq -r '.ecc.agents[]' "$MANIFEST"); do
+        [ -f "$HOME/.claude/agents/$a.md" ] || missing_agents+=("$a")
+    done
+    for s in $(jq -r '.ecc.skills[]' "$MANIFEST"); do
+        [ -f "$HOME/.claude/skills/$s/SKILL.md" ] || missing_skills+=("$s")
+    done
+    for r in $(jq -r '.ecc.rules[]' "$MANIFEST"); do
+        [ -d "$HOME/.claude/rules/$r" ] || missing_rules+=("$r")
+    done
+}
+```
+
+#### 询问安装位置
+
+显示全局检查结果，问用户怎么处理：
 
 ```
-Q: 自动配置 ECC 工具链？
-  预览：
-    Agents: planner, tdd-guide, code-reviewer, ...
-    Skills: tdd-workflow, verification-loop
-    Rules:  common, python, web, zh
-  - 安装（推荐）— 写入 .claude/settings.json
-  - 跳过 — 之后用 /project-create add-toolchain 添加
+全局 ECC 检测：
+  Agents:  planner ✓  tdd-guide ✓  code-reviewer ✓  build-error-resolver ✗  security-reviewer ✗
+  Skills:  tdd-workflow ✓  verification-loop ✓
+  Rules:   common ✓  python ✓  web ✓  zh ✓
+
+Q: ECC 资源如何处理？
+  - 用全局（推荐）— 全局已有的自动可用，缺失的稍后用 /configure-ecc 装到 ~/.claude/
+  - 装到项目本地 — 拷贝所需资源到 <project>/.claude/{agents,skills,rules}/，仅本项目可见
+  - 跳过 — 不用 ECC（不推荐）
 ```
 
-→ `INSTALL_ECC=yes|no`
+→ `ECC_LOCATION=global|local|skip`
+
+> 何时选 `local`：项目要分发给团队 / 想锁定 ECC 版本 / 不想污染全局。
+>
+> 何时选 `skip`：纯实验项目，不需要 ECC 工具链。
 
 ### Step 5 — tmux 短指令名
 
@@ -148,7 +177,7 @@ Q: 短指令名（之后敲 <SHORTCUT> 一键打开 tmux）？
 名称（取自目录）：   {PROJECT_NAME}
 路径（当前 cwd）：   {PROJECT_DIR}
 描述：               {DESCRIPTION}
-ECC 安装：           {INSTALL_ECC}
+ECC 位置：           {ECC_LOCATION}     (global / local / skip)
 短指令：             {SHORTCUT}
 
 技术栈（自动）：从 manifest 读出来的 modules 名字列表
@@ -234,7 +263,7 @@ cat > "$PROJECT_DIR/.claude/project-create.json" <<EOF
   "description": "${DESCRIPTION}",
   "ports": ${PORTS_JSON},
   "roles": ${ROLES_JSON},
-  "ecc_installed": ${INSTALL_ECC}
+  "ecc_location": "${ECC_LOCATION}"
 }
 EOF
 
@@ -253,21 +282,58 @@ EOF
 ]
 ```
 
-#### 5. ECC 配置（如果 INSTALL_ECC=yes）
+#### 5. ECC 资源处理
 
-写 `.claude/settings.json`，内容引用全局 ECC 资源：
+按 Step 4 的 `ECC_LOCATION` 选择：
 
-```json
-{
-  "extensions": {
-    "agents": ["planner", "tdd-guide", "code-reviewer", "build-error-resolver", "security-reviewer"],
-    "skills": ["tdd-workflow", "verification-loop"],
-    "rules":  ["common", "python", "web", "zh"]
-  }
-}
+##### `global`（默认）
+
+不做任何事——全局 `~/.claude/agents/*.md`、`~/.claude/skills/<name>/SKILL.md`、`~/.claude/rules/<name>/` 自动可见。
+
+如果 Step 4 检测到全局有缺失，输出提示但不阻塞：
+
+```
+ECC 全局缺失项：build-error-resolver, security-reviewer
+建议运行 /configure-ecc 安装到 ~/.claude/
 ```
 
-具体字段以 `manifest.ecc` 为准。
+##### `local`（拷贝到项目）
+
+把 manifest.ecc 列出的资源从 `~/.claude/` 拷到 `<project>/.claude/`：
+
+```bash
+mkdir -p "$PROJECT_DIR/.claude/agents" \
+         "$PROJECT_DIR/.claude/skills"  \
+         "$PROJECT_DIR/.claude/rules"
+
+for a in $(jq -r '.ecc.agents[]' "$MANIFEST"); do
+    if [ -f "$HOME/.claude/agents/$a.md" ]; then
+        cp "$HOME/.claude/agents/$a.md" "$PROJECT_DIR/.claude/agents/"
+    else
+        echo "⚠ agent '$a' 全局未装，本地副本无法生成（请先 /configure-ecc）"
+    fi
+done
+
+for s in $(jq -r '.ecc.skills[]' "$MANIFEST"); do
+    if [ -d "$HOME/.claude/skills/$s" ]; then
+        cp -r "$HOME/.claude/skills/$s" "$PROJECT_DIR/.claude/skills/"
+    else
+        echo "⚠ skill '$s' 全局未装，本地副本无法生成"
+    fi
+done
+
+for r in $(jq -r '.ecc.rules[]' "$MANIFEST"); do
+    if [ -d "$HOME/.claude/rules/$r" ]; then
+        cp -r "$HOME/.claude/rules/$r" "$PROJECT_DIR/.claude/rules/"
+    else
+        echo "⚠ rule '$r' 全局未装，本地副本无法生成"
+    fi
+done
+```
+
+##### `skip`
+
+不做任何事，也不输出提示。
 
 #### 6. git first commit
 
