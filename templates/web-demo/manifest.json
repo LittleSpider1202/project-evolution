@@ -47,6 +47,11 @@
     "rules":  ["common", "python", "web", "zh"]
   },
 
+  "ports": {
+    "BACKEND_PORT":  { "preferred": 8000, "scan_range": 100 },
+    "FRONTEND_PORT": { "preferred": 3000, "scan_range": 100 }
+  },
+
   "verification": [
     "curl -s http://localhost:8000/health  → {\"status\": \"ok\"}",
     "open http://localhost:3000           → 'Welcome to {project_name}'",

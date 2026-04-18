@@ -24,7 +24,7 @@ tmux send-keys -t "$SESSION:架构师.0" "claude --model claude-opus-4-7"
 tmux new-window -t "$SESSION" -n 开发者 -c "$DIR"
 tmux split-window -h -t "$SESSION:开发者" -c "$DIR"
 tmux send-keys -t "$SESSION:开发者.0" "claude --model claude-sonnet-4-6"
-tmux send-keys -t "$SESSION:开发者.1" "cd src/backend && source .venv/bin/activate && uvicorn main:app --reload --port 8000"
+tmux send-keys -t "$SESSION:开发者.1" "cd src/backend && source .venv/bin/activate && uvicorn main:app --reload --port {{BACKEND_PORT}}"
 
 # ───────────────── Tab 3: 测试员 ─────────────────
 tmux new-window -t "$SESSION" -n 测试员 -c "$DIR"
