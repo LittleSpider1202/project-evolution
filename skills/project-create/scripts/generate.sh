@@ -18,7 +18,7 @@
 #   2  环境变量缺失 / 模板路径不存在
 
 set -u
-LIB_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPTS_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # ---- 必填校验 ----
 for var in TEMPLATES_ROOT TYPE PROJECT_DIR PROJECT_NAME SHORTCUT ECC_LOCATION; do
@@ -103,9 +103,9 @@ for i in $(seq 0 $((modules_count - 1))); do
     if [ "$DRY_RUN" = "1" ]; then
         echo "    [dry-run] 将执行 ${init_file} 中的 ## 安装命令"
         # 显示命令清单供用户审查
-        python3 "$LIB_DIR/extract-bash.py" "$init_file" | sed 's/^/      | /'
+        python3 "$SCRIPTS_DIR/extract-bash.py" "$init_file" | sed 's/^/      | /'
     else
-        ( cd "$module_dir" && python3 "$LIB_DIR/extract-bash.py" "$init_file" | bash )
+        ( cd "$module_dir" && python3 "$SCRIPTS_DIR/extract-bash.py" "$init_file" | bash )
         if [ $? -ne 0 ]; then
             echo "  ✗ 模块 ${name} 安装失败" >&2
             exit 1

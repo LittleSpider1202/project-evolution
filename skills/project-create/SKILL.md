@@ -10,10 +10,10 @@ allowed-tools: AskUserQuestion, Bash, Read, Write, Edit, Glob
 
 ```
 TEMPLATES_ROOT="/Users/hz/workspace/code/project-evolution/templates"
-LIB_DIR="/Users/hz/workspace/code/project-evolution/skills/project-create/lib"
+SCRIPTS_DIR="/Users/hz/workspace/code/project-evolution/skills/project-create/scripts"
 ```
 
-`lib/` 下的辅助脚本：
+`scripts/` 下的辅助脚本：
 - `extract-bash.py` — 从 init.md 提取 ## 安装命令 段的 bash 块（Python 实现，UTF-8 安全）
 - `find-ports.sh` — 按 manifest.ports 检测空闲端口
 - `check-alias.sh` — 检查短指令是否被 zshrc/bashrc 占用
@@ -125,7 +125,7 @@ suggest_shortcut() {
 
 #### 早检测冲突
 
-在询问前跑 `${LIB_DIR}/check-alias.sh <推荐值>`：
+在询问前跑 `${SCRIPTS_DIR}/check-alias.sh <推荐值>`：
 
 | 输出 | 含义 | 处理 |
 |------|------|------|
@@ -146,7 +146,7 @@ Q: 短指令名（之后敲 <SHORTCUT> 一键开 tmux）？
 #### 端口检测（在汇总前跑）
 
 ```bash
-eval $("${LIB_DIR}/find-ports.sh" "$MANIFEST")
+eval $("${SCRIPTS_DIR}/find-ports.sh" "$MANIFEST")
 # 设置 BACKEND_PORT / FRONTEND_PORT 等环境变量
 ```
 
@@ -169,7 +169,7 @@ ECC 位置：           {ECC_LOCATION}
 ```
 Q: 确认在当前目录生成项目？
   - 确认
-  - 先看 dry-run 预览（执行 lib/generate.sh 用 DRY_RUN=1 显示所有命令清单）
+  - 先看 dry-run 预览（执行 scripts/generate.sh 用 DRY_RUN=1 显示所有命令清单）
   - 取消
 ```
 
@@ -181,7 +181,7 @@ TEMPLATES_ROOT="$TEMPLATES_ROOT" TYPE="$TYPE" \
 PROJECT_DIR="$PROJECT_DIR" PROJECT_NAME="$PROJECT_NAME" \
 SHORTCUT="$SHORTCUT" BACKEND_PORT="$BACKEND_PORT" FRONTEND_PORT="$FRONTEND_PORT" \
 ECC_LOCATION="$ECC_LOCATION" \
-bash "${LIB_DIR}/generate.sh"
+bash "${SCRIPTS_DIR}/generate.sh"
 ```
 
 显示完后再问"确认 / 取消"。
@@ -190,7 +190,7 @@ bash "${LIB_DIR}/generate.sh"
 
 ### 生成阶段（无交互）
 
-调用 `lib/generate.sh`，它会：
+调用 `scripts/generate.sh`，它会：
 1. 创建项目目录 + git init
 2. 按 manifest.modules 顺序执行每个模块的 init.md（从 ## 安装命令 段提取 bash）
 3. 处理 ECC（按 ECC_LOCATION）
@@ -203,7 +203,7 @@ TEMPLATES_ROOT="$TEMPLATES_ROOT" TYPE="$TYPE" \
 PROJECT_DIR="$PROJECT_DIR" PROJECT_NAME="$PROJECT_NAME" \
 SHORTCUT="$SHORTCUT" BACKEND_PORT="$BACKEND_PORT" FRONTEND_PORT="$FRONTEND_PORT" \
 ECC_LOCATION="$ECC_LOCATION" \
-bash "${LIB_DIR}/generate.sh"
+bash "${SCRIPTS_DIR}/generate.sh"
 ```
 
 退出码 0 → 继续 smoke test。
@@ -213,7 +213,7 @@ bash "${LIB_DIR}/generate.sh"
 
 ```bash
 PROJECT_DIR="$PROJECT_DIR" BACKEND_PORT="$BACKEND_PORT" \
-bash "${LIB_DIR}/smoke-test.sh"
+bash "${SCRIPTS_DIR}/smoke-test.sh"
 ```
 
 8 项检查：关键文件存在 / backend import / `/health` 返回 ok。失败不阻塞，只输出红字提示。
@@ -286,8 +286,8 @@ Q: 检测到 CLAUDE.md 但未纳管。是否纳入 project-evolution 管理？
 ## 实现备注
 
 - 所有用户交互必须用 AskUserQuestion 工具
-- 重活全在 `lib/` 脚本里，SKILL.md 只引导 + 调用
-- `lib/extract-bash.py` 是 UTF-8 安全的章节提取（中文标题 ## 安装命令 OK）
-- `lib/generate.sh` 用 `set -u + trap EXIT` 实现失败回滚
+- 重活全在 `scripts/` 脚本里，SKILL.md 只引导 + 调用
+- `scripts/extract-bash.py` 是 UTF-8 安全的章节提取（中文标题 ## 安装命令 OK）
+- `scripts/generate.sh` 用 `set -u + trap EXIT` 实现失败回滚
 - 占位符替换在每个模块的 init.md 里用 `sed -i ''`（macOS 兼容）
 - 所有脚本 cwd 必须显式（cd "$PROJECT_DIR" 或 cd "$MODULE_DIR"）
